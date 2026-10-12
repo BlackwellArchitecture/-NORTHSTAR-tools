@@ -25,6 +25,7 @@ A fast, lightweight, zero-bloat tools hub built with a 2018 indie developer aest
 | **Roblox Slide Puzzle Solver (NxN)** | `/tools/slide-puzzle-solver/` | Step-by-step solver and visual guide for arbitrary NxN sliding puzzles and Roblox floor slide puzzles with image slicing, move guidance, and parity checking. |
 | **Quick Gamma** | `/tools/quick-gamma/` | Quickly adjust super dark screenshots to make them crystal clear as the final output. |
 | **Cinematic Screenshot** | `/tools/cinematic-screenshot/` | Transform pictures and screenshots into cinematic widescreen stills with movie letterbox bars, Instagram-inspired filters, vignette, and 35mm grain. |
+| **Roblox Large Image Decal Splitter** | `/tools/roblox-image-splitter/` | Split large images and billboards into perfectly squared decals for Roblox with auto-adjusters, guided store naming, and ZIP bulk export. Inspired by Sky Building on Roblox & TinselCity. |
 
 ---
 

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roblox Large Image Decal Splitter - NORTHSTAR's tools</title>
+  <meta name="description" content="Split large images into perfectly squared decals for Roblox with automatic aspect ratio adjustment, guided grid naming, and ZIP bulk download. Inspired by Sky Building on Roblox & TinselCity.">
+  <meta name="theme-color" content="#002B36">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="../../images/icon.png">
+  <link rel="apple-touch-icon" href="../../images/icon.png">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="tool.css">
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="container tool-wide-container">
+      <div class="header-content">
+        <img src="../../images/icon.png" alt="NORTHSTAR icon" class="site-icon">
+        <div class="site-title-group">
+          <span class="site-title"><a href="../../">NORTHSTAR's tools</a></span>
+          <span class="site-subtitle">Tools made for NORTHSTAR, and maybe for some people</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Top Tool Navigation Bar -->
+  <nav class="tool-nav-bar">
+    <div class="container tool-wide-container nav-container">
+      <a href="../../" class="back-link">&larr; Back to NORTHSTAR's tools</a>
+      <button class="share-tool-btn" id="share-page-btn" type="button" title="Copy link to this tool">Copy Tool Link</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="site-main">
+    <div class="container tool-wide-container">
+
+      <!-- Tool Header Block -->
+      <header class="tool-header-block">
+        <div class="tool-badge-row">
+          <span class="tool-badge">Roblox Decal Utility</span>
+          <span class="tool-badge">Grid Slicer</span>
+          <span class="tool-badge">Auto Adjuster</span>
+          <span class="tool-badge">Client-Side</span>
+        </div>
+        <h1 class="tool-main-title">Roblox Large Image Decal Splitter</h1>
+        <p class="tool-lead-desc">
+          Upload any picture and cleanly slice it into perfectly squared tiles (1:1 aspect ratio) tailored for Roblox decals, billboards, and surface GUIs. Includes intelligent auto-adjusters when images don't naturally form a square grid, plus guided naming and one-click ZIP download for effortless uploading to the Roblox Creator Store.
+        </p>
+        <div class="tool-credit-tag">
+          <span>Inspired by <strong>Sky Building on Roblox</strong> &amp; <strong>TinselCity</strong></span>
+        </div>
+      </header>
+
+      <!-- Dropzone / Initial Upload Panel -->
+      <section id="dropzone-panel" class="dropzone-panel" aria-label="Image Upload and Drop Zone">
+        <div class="dropzone-content">
+          <div class="dropzone-badge-indicator">READY FOR ROBLOX DECAL SLICING</div>
+          <h2 class="dropzone-title">Drop image here, paste from clipboard, or browse</h2>
+          <p class="dropzone-desc">
+            Slices widescreen photos, panoramic vistas, and posters into clean, identical 1:1 square tiles ready for Roblox parts and textures. 100% private in-browser processing.
+          </p>
+
+          <div class="dropzone-actions">
+            <button type="button" id="btn-browse" class="btn btn-primary">
+              Select Image
+            </button>
+            <input type="file" id="file-input" accept="image/*" class="visually-hidden">
+
+            <button type="button" id="btn-sample" class="btn btn-secondary">
+              Load Sample 16:9 Billboard
+            </button>
+          </div>
+
+          <div class="dropzone-hint">
+            Tip: Press <kbd>Ctrl + V</kbd> (or <kbd>Cmd + V</kbd>) anywhere to paste an image directly from your clipboard.
+          </div>
+        </div>
+      </section>
+
+      <!-- Workbench (Hidden until image is loaded) -->
+      <section id="workbench" class="workbench hidden" aria-label="Decal Splitter Workspace">
+
+        <!-- Workbench Top Control Bar -->
+        <div class="workbench-bar">
+          <div class="workbench-bar-left">
+            <button type="button" id="btn-new-image" class="btn btn-secondary btn-sm" title="Clear current image and load another">
+              &larr; New Image
+            </button>
+            <span class="workbench-divider"></span>
+            <span id="img-name-display" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-primary); font-weight:600;">image.png</span>
+          </div>
+
+          <div class="workbench-bar-right">
+            <span>Original: <strong id="meta-orig-dims">0 &times; 0 px</strong> (<strong id="meta-orig-aspect">1:1</strong>)</span>
+            <span class="workbench-divider"></span>
+            <span>Grid: <strong id="meta-grid-info">2 &times; 1 (2 tiles)</strong></span>
+            <span class="workbench-divider"></span>
+            <span>Tile Size: <strong id="meta-tile-dims">512 &times; 512 px</strong></span>
+          </div>
+        </div>
+
+        <!-- Auto Adjuster Advisory Banner -->
+        <div id="adjuster-banner" class="adjuster-banner">
+          <div class="adjuster-banner-title">
+            <span>Aspect Ratio &amp; Square Grid Status</span>
+            <span id="adjuster-status-pill" class="adjuster-status-pill">Auto Adjust Active</span>
+          </div>
+          <p id="adjuster-banner-desc" class="adjuster-banner-desc">
+            Original aspect ratio does not naturally form an exact square grid. Auto-adjuster is active to guarantee every single slice is a crisp 1:1 square decal.
+          </p>
+        </div>
+
+        <!-- Main Workbench Grid: Canvas Preview (Left) + Controls (Right) -->
+        <div class="workbench-grid">
+
+          <!-- Left: Viewport Preview Card -->
+          <div class="viewport-card">
+            <div class="viewport-stage">
+              <canvas id="preview-canvas" class="main-preview-canvas"></canvas>
+            </div>
+            <div class="viewport-legend">
+              <div class="legend-item">
+                <span class="legend-swatch" style="background-color: var(--accent);"></span>
+                <span>Cyan lines: Decal cut borders</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-swatch" style="background-color: rgba(220, 50, 47, 0.4);"></span>
+                <span>Red shaded: Trimmed / Padded area</span>
+              </div>
+              <div class="legend-item">
+                <span>Reading Order: <strong>Row-by-row (Top-Left &rarr; Bottom-Right)</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Controls & Adjuster Options -->
+          <div class="controls-panel">
+
+            <!-- Grid Dimensions -->
+            <div class="control-section-header">
+              <h2 class="control-section-title">1. Grid Slicing Configuration</h2>
+            </div>
+
+            <div class="control-box">
+              <div class="control-label-row">
+                <span class="control-label">Target Grid (Columns &times; Rows)</span>
+                <span class="control-value" id="val-grid-total">2 Tiles</span>
+              </div>
+              <div class="grid-inputs-row">
+                <div class="grid-input-field">
+                  <label for="input-cols">Columns (X)</label>
+                  <input type="number" id="input-cols" min="1" max="12" value="2" class="grid-num-input">
+                </div>
+                <span class="grid-x-separator">&times;</span>
+                <div class="grid-input-field">
+                  <label for="input-rows">Rows (Y)</label>
+                  <input type="number" id="input-rows" min="1" max="12" value="1" class="grid-num-input">
+                </div>
+              </div>
+              <span class="control-desc">Quick grid presets based on common Roblox billboard &amp; poster ratios:</span>
+              <div class="aspect-quick-row">
+                <button type="button" class="btn-chip" data-cols="1" data-rows="1">1 &times; 1 (Single)</button>
+                <button type="button" class="btn-chip" data-cols="2" data-rows="1">2 &times; 1 (1:2)</button>
+                <button type="button" class="btn-chip" data-cols="3" data-rows="1">3 &times; 1 (Wide)</button>
+                <button type="button" class="btn-chip" data-cols="2" data-rows="2">2 &times; 2 (Quad)</button>
+                <button type="button" class="btn-chip" data-cols="4" data-rows="2">4 &times; 2 (16:8)</button>
+                <button type="button" class="btn-chip" data-cols="3" data-rows="2">3 &times; 2 (Poster)</button>
+                <button type="button" class="btn-chip" data-cols="1" data-rows="2">1 &times; 2 (Tall)</button>
+                <button type="button" class="btn-chip" id="btn-auto-detect-grid">Auto Best Fit</button>
+              </div>
+            </div>
+
+            <!-- Auto Adjuster Mode Selection -->
+            <div class="control-section-header">
+              <h2 class="control-section-title">2. Non-Square Auto Adjuster</h2>
+            </div>
+
+            <div class="mode-radio-group">
+              <label class="radio-card active" id="card-mode-crop">
+                <input type="radio" name="adjust-mode" value="crop" checked>
+                <div class="radio-card-content">
+                  <span class="radio-card-title">Smart Center Crop (Recommended)</span>
+                  <span class="radio-card-desc">Crops excess pixels evenly from edges so all slices stay 100% distortion-free squares.</span>
+                </div>
+              </label>
+
+              <label class="radio-card" id="card-mode-pad">
+                <input type="radio" name="adjust-mode" value="pad">
+                <div class="radio-card-content">
+                  <span class="radio-card-title">Canvas Pad (Preserve 100% Image)</span>
+                  <span class="radio-card-desc">Pads edges with a custom solid color or transparency so no artwork is cut off.</span>
+                </div>
+              </label>
+
+              <label class="radio-card" id="card-mode-stretch">
+                <input type="radio" name="adjust-mode" value="stretch">
+                <div class="radio-card-content">
+                  <span class="radio-card-title">Fit &amp; Scale (Stretch)</span>
+                  <span class="radio-card-desc">Scales the image to fill the grid without padding or cropping (may alter proportions).</span>
+                </div>
+              </label>
+            </div>
+
+            <!-- Pad Color Selector (Shown when pad mode is active) -->
+            <div class="control-box hidden" id="pad-color-box">
+              <div class="control-label-row">
+                <span class="control-label">Pad Background Color</span>
+              </div>
+              <div class="color-picker-row">
+                <input type="color" id="pad-color-swatch" value="#000000" class="color-input-swatch">
+                <input type="text" id="pad-color-hex" value="#000000" class="color-hex-input" placeholder="#000000">
+                <button type="button" id="btn-pad-transparent" class="btn-chip">Transparent</button>
+              </div>
+            </div>
+
+            <!-- Output Resolution Control -->
+            <div class="control-section-header">
+              <h2 class="control-section-title">3. Decal Tile Resolution</h2>
+            </div>
+
+            <div class="control-box">
+              <div class="control-label-row">
+                <span class="control-label">Max Square Tile Size</span>
+                <span class="control-value" id="val-tile-res">1024 px</span>
+              </div>
+              <select id="select-tile-res" class="grid-num-input" style="font-size:0.85rem; padding: 6px;">
+                <option value="1024" selected>1024 &times; 1024 px (Roblox Max HD Quality)</option>
+                <option value="512">512 &times; 512 px (Fast Loading / Standard Decal)</option>
+                <option value="256">256 &times; 256 px (Low Memory / Texture Optimization)</option>
+                <option value="source">Original Slice Dimension (Pixel-Perfect 1:1)</option>
+              </select>
+              <span class="control-desc">Roblox automatically caps decals at 1024&times;1024 px. Setting 1024 ensures crisp rendering without wasted bandwidth.</span>
+            </div>
+
+            <!-- Naming Format Preset -->
+            <div class="control-section-header">
+              <h2 class="control-section-title">4. Store Friendly Naming Format</h2>
+            </div>
+
+            <div class="control-box">
+              <div class="control-label-row">
+                <label for="input-prefix" class="control-label">Asset Prefix Name</label>
+              </div>
+              <input type="text" id="input-prefix" class="grid-num-input" value="Billboard_Decal" placeholder="e.g. Skyline_Decal">
+              
+              <label for="select-naming-style" class="control-label" style="margin-top: 4px;">Naming Scheme</label>
+              <select id="select-naming-style" class="grid-num-input" style="font-size:0.85rem; padding: 6px;">
+                <option value="grid" selected>Grid Coordinates: [Name]_R[Row]_C[Col] (e.g. Decal_R1_C1)</option>
+                <option value="order">Sequential Index: [Name]_Part[Index]_of_[Total] (e.g. Decal_Part1_of_4)</option>
+                <option value="combo">Full Descriptive: [Name]_[Row]x[Col]_Tile[Index] (e.g. Decal_1x1_Tile1)</option>
+              </select>
+              <span class="control-desc">Helps you easily find and assemble each quadrant in Roblox Studio Explorer.</span>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Generated Decal Tiles Gallery -->
+        <div class="gallery-section">
+          <div class="gallery-header">
+            <div class="gallery-title-group">
+              <h2>Sliced Decal Tiles Gallery</h2>
+              <p>Preview each individual square tile before uploading to the Roblox Decal Store.</p>
+            </div>
+            <div class="naming-preview-box">
+              <span>Next upload: <code id="naming-sample-preview">Billboard_Decal_R1_C1.png</code></span>
+            </div>
+          </div>
+
+          <div id="tiles-grid" class="tiles-grid" style="grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));">
+            <!-- Dynamically populated tile cards -->
+          </div>
+        </div>
+
+        <!-- Bulk Export Panel -->
+        <div class="export-panel">
+          <div class="export-actions">
+            <button type="button" id="btn-download-zip" class="btn btn-primary">
+              Download All as ZIP (.zip)
+            </button>
+            <button type="button" id="btn-download-all-png" class="btn btn-secondary">
+              Download All as PNGs
+            </button>
+          </div>
+          <span class="export-note" id="export-summary-text">Ready to export 2 square decals.</span>
+        </div>
+
+      </section>
+
+      <!-- Roblox Upload & Placement Step-by-Step Guide -->
+      <section class="roblox-guide-card" aria-label="Roblox Upload Guide">
+        <div class="roblox-guide-header">
+          <span class="step-num-badge" style="background-color: var(--accent);">&#x1F680;</span>
+          <h2>Roblox Decal Upload &amp; Placement Guide</h2>
+        </div>
+
+        <div class="roblox-steps-list">
+          <div class="roblox-step-item">
+            <span class="step-num-badge">1</span>
+            <h3>Download Your ZIP</h3>
+            <p>Click <strong>Download All as ZIP</strong> above to grab all perfectly squared 1:1 slices in clean sorted order.</p>
+          </div>
+
+          <div class="roblox-step-item">
+            <span class="step-num-badge">2</span>
+            <h3>Upload to Roblox Creator Store</h3>
+            <p>Open <a href="https://create.roblox.com/dashboard/creations?activeTab=Decal" target="_blank" rel="noopener">Roblox Creator Dashboard &rarr; Decals</a>. Upload each numbered tile. You can multi-select files or upload sequentially.</p>
+          </div>
+
+          <div class="roblox-step-item">
+            <span class="step-num-badge">3</span>
+            <h3>Assemble in Roblox Studio</h3>
+            <p>In Roblox Studio, create adjacent square Parts (e.g. <code>10&times;10&times;1</code> studs each) matching your grid columns &times; rows. Apply each corresponding decal to its matching face.</p>
+          </div>
+
+          <div class="roblox-step-item">
+            <span class="step-num-badge">4</span>
+            <h3>Seamless Fit Guaranteed</h3>
+            <p>Because every slice is an exact 1:1 square, textures align seamlessly with zero warping, stretching, or seams!</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Protip Box -->
+      <section class="protip-box">
+        <strong>Roblox Protip:</strong>
+        When building massive city billboards, sky murals, or large custom maps (like Sky Building &amp; TinselCity), Roblox limits any single decal upload to a maximum 1024&times;1024 resolution. By splitting your panoramic or 4K screenshot into a grid of 1:1 square decals, you bypass quality degradation and achieve crisp ultra-HD murals in your game.
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container tool-wide-container">
+      <div class="footer-content">
+        <span>NORTHSTAR's tools &bull; Roblox Large Image Decal Splitter</span>
+        <span>Inspired by Sky Building on Roblox &amp; TinselCity</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification Container -->
+  <div id="toast" class="toast" role="alert" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="../../js/jszip.min.js"></script>
+  <script src="tool.js"></script>
+</body>
+</html>

@@ -43,6 +43,14 @@ const TOOLS = [
     path: "tools/cinematic-screenshot/",
     tag: "Image Utility",
     date: "2024"
+  },
+  {
+    id: "roblox-image-splitter",
+    title: "Roblox Large Image Decal Splitter",
+    description: "Split large images and billboards into perfectly squared decals for Roblox. Features an auto-adjuster for non-square ratios, guided store naming, and bulk ZIP download. Inspired by Sky Building on Roblox & TinselCity.",
+    path: "tools/roblox-image-splitter/",
+    tag: "Roblox Decal",
+    date: "2024"
   }
 ];
 
