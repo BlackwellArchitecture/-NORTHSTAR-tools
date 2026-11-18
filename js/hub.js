@@ -51,6 +51,14 @@ const TOOLS = [
     path: "tools/roblox-image-splitter/",
     tag: "Roblox Decal",
     date: "2024"
+  },
+  {
+    id: "pressure-timer-generator",
+    title: "Pressure Timer Generator",
+    description: "Generate Roblox Pressure timers with the exact Roboto Bold font, End Timer (#FF0000) and Active Timer (#FBCB08) colors, custom sizing, black or transparent background, and PNG copy/download.",
+    path: "tools/pressure-timer-generator/",
+    tag: "Roblox Pressure",
+    date: "2026"
   }
 ];
 

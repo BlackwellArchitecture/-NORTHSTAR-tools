@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pressure Timer Generator - NORTHSTAR's tools</title>
+  <meta name="description" content="Generate accurate Roblox Pressure-style timers with the exact Roboto Bold font, Active Timer (#FBCB08) and End Timer (#FF0000) colors, custom size, and transparent or black background.">
+  <meta name="theme-color" content="#002B36">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="../../images/icon.png">
+  <link rel="apple-touch-icon" href="../../images/icon.png">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="tool.css">
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="container tool-wide-container">
+      <div class="header-content">
+        <img src="../../images/icon.png" alt="NORTHSTAR icon" class="site-icon">
+        <div class="site-title-group">
+          <span class="site-title"><a href="../../">NORTHSTAR's tools</a></span>
+          <span class="site-subtitle">Tools made for NORTHSTAR, and maybe for some people</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Top Tool Navigation Bar -->
+  <nav class="tool-nav-bar">
+    <div class="container tool-wide-container nav-container">
+      <a href="../../" class="back-link">&larr; Back to NORTHSTAR's tools</a>
+      <button class="share-tool-btn" id="share-page-btn" type="button" title="Copy link to this tool">Copy Tool Link</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="site-main">
+    <div class="container tool-wide-container">
+
+      <!-- Tool Header Block -->
+      <header class="tool-header-block">
+        <div class="tool-badge-row">
+          <span class="tool-badge">Roblox Pressure</span>
+          <span class="tool-badge">Timer Generator</span>
+          <span class="tool-badge">PNG Export</span>
+        </div>
+        <h1 class="tool-main-title">Pressure Timer Generator</h1>
+        <p class="tool-lead-desc">
+          Generate pixel-accurate Roblox Pressure timers using the exact Roboto Bold font, default 56px sizing, and official Active / End timer colors.
+        </p>
+      </header>
+
+      <!-- Generator Workspace -->
+      <section class="generator-grid" aria-label="Pressure Timer Generator Workspace">
+
+        <!-- Left: Controls Panel -->
+        <div class="controls-panel">
+
+          <!-- Timer Text -->
+          <div class="control-group">
+            <label for="timer-text" class="control-label">Timer Text</label>
+            <input
+              type="text"
+              id="timer-text"
+              class="text-input"
+              value="37:40:000"
+              placeholder="37:40:000"
+              autocomplete="off"
+              spellcheck="false"
+            >
+            <div class="quick-presets">
+              <button type="button" class="chip-btn" data-time="37:40:000">37:40:000</button>
+              <button type="button" class="chip-btn" data-time="37:40:082">37:40:082</button>
+              <button type="button" class="chip-btn" data-time="00:00:000">00:00:000</button>
+              <button type="button" class="chip-btn" data-time="45:00:000">45:00:000</button>
+            </div>
+          </div>
+
+          <!-- Timer Color (End vs Active) -->
+          <div class="control-group">
+            <span class="control-label">Timer State / Color</span>
+            <div class="option-cards" role="radiogroup" aria-label="Timer Color">
+              <button type="button" class="option-card active" data-color="#FF0000" aria-pressed="true">
+                <span class="color-swatch" style="background-color: #FF0000;"></span>
+                <span class="option-card-text">
+                  <span class="option-card-title">End Timer</span>
+                  <span class="option-card-sub">Bright Red (#FF0000)</span>
+                </span>
+              </button>
+              <button type="button" class="option-card" data-color="#FBCB08" aria-pressed="false">
+                <span class="color-swatch" style="background-color: #FBCB08;"></span>
+                <span class="option-card-text">
+                  <span class="option-card-title">Active Timer</span>
+                  <span class="option-card-sub">Yellow (#FBCB08)</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Background Option -->
+          <div class="control-group">
+            <span class="control-label">Background</span>
+            <div class="segmented-control" role="radiogroup" aria-label="Background Style">
+              <button type="button" class="seg-btn active" data-bg="black" aria-pressed="true">
+                Black (#000000)
+              </button>
+              <button type="button" class="seg-btn" data-bg="transparent" aria-pressed="false">
+                Transparent
+              </button>
+            </div>
+          </div>
+
+          <!-- Font Size -->
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="font-size-range" class="control-label">Font Size (px)</label>
+              <button type="button" id="btn-reset-size" class="link-reset-btn" title="Reset to default 56px">Reset (56px)</button>
+            </div>
+            <div class="slider-row">
+              <input type="range" id="font-size-range" class="range-input" min="16" max="240" step="1" value="56">
+              <input type="number" id="font-size-num" class="num-input" min="16" max="240" step="1" value="56">
+            </div>
+          </div>
+
+          <!-- Padding -->
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="padding-range" class="control-label">Padding (px)</label>
+              <button type="button" id="btn-reset-padding" class="link-reset-btn" title="Reset padding to 24px">Reset (24px)</button>
+            </div>
+            <div class="slider-row">
+              <input type="range" id="padding-range" class="range-input" min="0" max="120" step="1" value="24">
+              <input type="number" id="padding-num" class="num-input" min="0" max="120" step="1" value="24">
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right: Preview & Export Panel -->
+        <div class="preview-panel">
+          <div class="preview-header">
+            <span class="preview-title">Live Preview</span>
+            <span class="preview-meta" id="preview-meta">Loading font...</span>
+          </div>
+
+          <div class="preview-stage checkerboard" id="preview-stage">
+            <canvas id="timer-canvas" aria-label="Generated Pressure Timer Preview"></canvas>
+          </div>
+
+          <div class="export-actions">
+            <button type="button" id="btn-copy" class="btn btn-secondary">
+              Copy Image
+            </button>
+            <button type="button" id="btn-download" class="btn btn-primary">
+              Download PNG
+            </button>
+          </div>
+          <div id="status-msg" class="status-msg" role="status" aria-live="polite"></div>
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container tool-wide-container">
+      <p>NORTHSTAR's tools &bull; <a href="../../">Back to Directory</a></p>
+    </div>
+  </footer>
+
+  <script src="tool.js"></script>
+</body>
+</html>
