@@ -59,6 +59,14 @@ const TOOLS = [
     path: "tools/pressure-timer-generator/",
     tag: "Roblox Pressure",
     date: "2026"
+  },
+  {
+    id: "roblox-chat-creator",
+    title: "Roblox Chat Creator",
+    description: "Create authentic Roblox Player chats using Roblox's exact Builder Sans font and official default username colors. Export as transparent chat text, a grey translucent chat box, or overhead chat bubbles.",
+    path: "tools/roblox-chat-creator/",
+    tag: "Roblox UI",
+    date: "2026"
   }
 ];
 

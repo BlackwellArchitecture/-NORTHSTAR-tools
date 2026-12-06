@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roblox Chat Creator - NORTHSTAR's tools</title>
+  <meta name="description" content="Create pixel-accurate Roblox player chat logs, transparent grey chat boxes, and overhead chat bubbles using Roblox's exact Builder Sans font and default username colors.">
+  <meta name="theme-color" content="#002B36">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="../../images/icon.png">
+  <link rel="apple-touch-icon" href="../../images/icon.png">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="tool.css">
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="container tool-wide-container">
+      <div class="header-content">
+        <img src="../../images/icon.png" alt="NORTHSTAR icon" class="site-icon">
+        <div class="site-title-group">
+          <span class="site-title"><a href="../../">NORTHSTAR's tools</a></span>
+          <span class="site-subtitle">Tools made for NORTHSTAR, and maybe for some people</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Top Tool Navigation Bar -->
+  <nav class="tool-nav-bar">
+    <div class="container tool-wide-container nav-container">
+      <a href="../../" class="back-link">&larr; Back to NORTHSTAR's tools</a>
+      <button class="share-tool-btn" id="share-page-btn" type="button" title="Copy link to this tool">Copy Tool Link</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="site-main">
+    <div class="container tool-wide-container">
+
+      <!-- Tool Header Block -->
+      <header class="tool-header-block">
+        <div class="tool-badge-row">
+          <span class="tool-badge">Roblox UI</span>
+          <span class="tool-badge">Builder Sans</span>
+          <span class="tool-badge">PNG Export</span>
+        </div>
+        <h1 class="tool-main-title">Roblox Chat Creator</h1>
+        <p class="tool-lead-desc">
+          Create authentic Roblox Player chats using Roblox's exact Builder Sans font and official default username colors. Export as transparent chat text, a translucent grey chat box, or overhead chat bubbles.
+        </p>
+      </header>
+
+      <!-- Main Workspace -->
+      <section class="creator-grid" aria-label="Roblox Chat Creator Workspace">
+
+        <!-- Left Column: Settings & Message Composer -->
+        <div class="controls-column">
+
+          <!-- Output Style Panel -->
+          <div class="panel">
+            <h2 class="panel-heading">1. Export Style</h2>
+            <div class="mode-selector" role="radiogroup" aria-label="Output Style">
+              <button type="button" class="mode-btn active" data-mode="chat-only" aria-pressed="true">
+                <span class="mode-title">Just Chat</span>
+                <span class="mode-sub">Transparent text</span>
+              </button>
+              <button type="button" class="mode-btn" data-mode="chat-box" aria-pressed="false">
+                <span class="mode-title">Chat Box</span>
+                <span class="mode-sub">Grey translucent UI</span>
+              </button>
+              <button type="button" class="mode-btn" data-mode="chat-bubble" aria-pressed="false">
+                <span class="mode-title">Chat Bubble</span>
+                <span class="mode-sub">Overhead bubble(s)</span>
+              </button>
+            </div>
+
+            <!-- Mode-specific options -->
+            <div class="options-grid">
+              <div class="control-item">
+                <div class="control-label-row">
+                  <label for="font-size-range" class="control-label">Font Size (px)</label>
+                  <button type="button" id="btn-reset-size" class="link-reset-btn">Reset</button>
+                </div>
+                <div class="slider-row">
+                  <input type="range" id="font-size-range" class="range-input" min="12" max="48" step="1" value="18">
+                  <input type="number" id="font-size-num" class="num-input" min="12" max="48" step="1" value="18">
+                </div>
+              </div>
+
+              <div class="control-item" id="width-control-group">
+                <div class="control-label-row">
+                  <label for="box-width-range" class="control-label">Chat Width (px)</label>
+                  <button type="button" id="btn-reset-width" class="link-reset-btn">Reset</button>
+                </div>
+                <div class="slider-row">
+                  <input type="range" id="box-width-range" class="range-input" min="220" max="720" step="10" value="440">
+                  <input type="number" id="box-width-num" class="num-input" min="220" max="720" step="10" value="440">
+                </div>
+              </div>
+
+              <div class="control-item">
+                <label class="control-label">Export Scale</label>
+                <div class="segmented-control" id="scale-control" role="radiogroup" aria-label="Export Scale">
+                  <button type="button" class="seg-btn active" data-scale="1">1x</button>
+                  <button type="button" class="seg-btn" data-scale="2">2x</button>
+                  <button type="button" class="seg-btn" data-scale="3">3x</button>
+                </div>
+              </div>
+
+              <!-- Chat / Box toggles -->
+              <div class="control-item" id="chat-toggles">
+                <label class="checkbox-row">
+                  <input type="checkbox" id="opt-text-stroke" checked>
+                  <span>Roblox dark text outline</span>
+                </label>
+                <label class="checkbox-row box-only hidden">
+                  <input type="checkbox" id="opt-show-tabs" checked>
+                  <span>Show top tabs (Here / Global / Friends)</span>
+                </label>
+                <label class="checkbox-row box-only hidden">
+                  <input type="checkbox" id="opt-show-input" checked>
+                  <span>Show bottom chat input bar</span>
+                </label>
+              </div>
+
+              <!-- Bubble toggles -->
+              <div class="control-item bubble-only hidden" id="bubble-toggles">
+                <label class="control-label">Bubble Theme</label>
+                <div class="segmented-control" id="bubble-theme-control" role="radiogroup" aria-label="Bubble Theme">
+                  <button type="button" class="seg-btn active" data-theme="light">Light (Default)</button>
+                  <button type="button" class="seg-btn" data-theme="dark">Dark</button>
+                </div>
+                <label class="checkbox-row" style="margin-top: 8px;">
+                  <input type="checkbox" id="opt-bubble-tail" checked>
+                  <span>Show speech tail on bottom bubble</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Message Composer Panel -->
+          <div class="panel">
+            <div class="panel-header-row">
+              <h2 class="panel-heading">2. Messages</h2>
+              <div class="panel-header-actions">
+                <button type="button" id="btn-load-sample" class="chip-btn" title="Load sample messages">Sample</button>
+                <button type="button" id="btn-clear-msgs" class="chip-btn chip-danger" title="Clear all messages">Clear</button>
+              </div>
+            </div>
+
+            <!-- Add / Edit Message Form -->
+            <form id="msg-form" class="msg-form">
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="input-username" class="field-label">Username</label>
+                  <input type="text" id="input-username" class="text-input" value="NORTHSTAR" placeholder="Username (leave empty for system)" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="input-tag" class="field-label">Tag (optional)</label>
+                  <input type="text" id="input-tag" class="text-input" value="" placeholder="e.g. [Big Ol Sphere]" autocomplete="off">
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="control-label-row">
+                  <span class="field-label">Username Color (Roblox Presets or Custom)</span>
+                  <button type="button" id="btn-auto-color" class="link-reset-btn" title="Compute Roblox's exact default color for this username">Auto (Roblox Hash)</button>
+                </div>
+                <div class="color-picker-row">
+                  <div class="swatch-list" id="roblox-swatches" role="radiogroup" aria-label="Roblox Username Color Presets">
+                    <!-- Rendered via JS -->
+                  </div>
+                  <label class="custom-color-wrap" title="Pick custom username color">
+                    <input type="color" id="input-color" value="#FD2943">
+                    <span id="color-hex-label">#FD2943</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="input-message" class="field-label">Message</label>
+                <input type="text" id="input-message" class="text-input" value="" placeholder="Type a Roblox chat message..." autocomplete="off">
+              </div>
+
+              <div class="form-actions">
+                <label class="checkbox-row">
+                  <input type="checkbox" id="input-is-system">
+                  <span>System message (no username)</span>
+                </label>
+                <button type="submit" class="btn btn-primary btn-sm">+ Add Message</button>
+              </div>
+            </form>
+
+            <!-- Active Messages List -->
+            <div class="messages-list" id="messages-list" aria-label="Added Chat Messages">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Column: Live Preview & Export -->
+        <div class="preview-column">
+          <div class="panel preview-panel">
+            <div class="preview-header">
+              <span class="preview-title">Live Preview</span>
+              <span class="preview-meta" id="preview-meta">Loading Builder Sans...</span>
+            </div>
+
+            <div class="preview-stage checkerboard" id="preview-stage">
+              <canvas id="chat-canvas" aria-label="Generated Roblox Chat Preview"></canvas>
+            </div>
+
+            <div class="preview-bg-hint">
+              <span>Preview backdrop:</span>
+              <button type="button" class="chip-btn active" data-backdrop="checker">Checkerboard</button>
+              <button type="button" class="chip-btn" data-backdrop="dark">Dark</button>
+              <button type="button" class="chip-btn" data-backdrop="light">Light</button>
+            </div>
+
+            <div class="export-actions">
+              <button type="button" id="btn-copy" class="btn btn-secondary">
+                Copy PNG
+              </button>
+              <button type="button" id="btn-download" class="btn btn-primary">
+                Download PNG
+              </button>
+            </div>
+            <div id="status-msg" class="status-msg" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container tool-wide-container">
+      <p>NORTHSTAR's tools &bull; <a href="../../">Back to Directory</a></p>
+    </div>
+  </footer>
+
+  <script src="tool.js"></script>
+</body>
+</html>
