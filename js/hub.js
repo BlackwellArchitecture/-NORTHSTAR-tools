@@ -67,6 +67,14 @@ const TOOLS = [
     path: "tools/roblox-chat-creator/",
     tag: "Roblox UI",
     date: "2026"
+  },
+  {
+    id: "chroma-key",
+    title: "Chroma Key",
+    description: "Paste screenshots or animated GIFs to remove green screens with adjustable intensity at original lossless resolution. Includes spill suppression, Photoshop-style manual select/magic wand, and GIF compression controls.",
+    path: "tools/chroma-key/",
+    tag: "Image Utility",
+    date: "2026"
   }
 ];
 

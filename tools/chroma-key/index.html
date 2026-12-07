@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chroma Key - NORTHSTAR's tools</title>
+  <meta name="description" content="Remove green screens from screenshots and animated GIFs at original lossless resolution, with adjustable intensity, spill suppression, Photoshop-style manual select, and GIF compression controls.">
+  <meta name="theme-color" content="#002B36">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="../../images/icon.png">
+  <link rel="apple-touch-icon" href="../../images/icon.png">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="tool.css">
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="container tool-wide-container">
+      <div class="header-content">
+        <img src="../../images/icon.png" alt="NORTHSTAR icon" class="site-icon">
+        <div class="site-title-group">
+          <span class="site-title"><a href="../../">NORTHSTAR's tools</a></span>
+          <span class="site-subtitle">Tools made for NORTHSTAR, and maybe for some people</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Top Tool Navigation Bar -->
+  <nav class="tool-nav-bar">
+    <div class="container tool-wide-container nav-container">
+      <a href="../../" class="back-link">&larr; Back to NORTHSTAR's tools</a>
+      <button class="share-tool-btn" id="share-page-btn" type="button" title="Copy link to this tool">Copy Tool Link</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="site-main">
+    <div class="container tool-wide-container">
+
+      <!-- Tool Header Block -->
+      <header class="tool-header-block">
+        <div class="tool-badge-row">
+          <span class="tool-badge">Image Utility</span>
+          <span class="tool-badge">Chroma Key</span>
+          <span class="tool-badge">Lossless PNG &amp; GIF</span>
+        </div>
+        <h1 class="tool-main-title">Chroma Key</h1>
+        <p class="tool-lead-desc">
+          Paste or drop any screenshot or animated GIF to remove green screens at original resolution with zero compression. Fine-tune auto key intensity and spill suppression, or use the Photoshop-style manual select tool to remove specific colors yourself.
+        </p>
+      </header>
+
+      <!-- Dropzone / Initial Empty State -->
+      <section id="dropzone-panel" class="dropzone-panel" aria-label="Image and GIF Upload Zone">
+        <div class="dropzone-content">
+          <div class="dropzone-badge-indicator">READY FOR INPUT</div>
+          <h2 class="dropzone-title">Paste a screenshot, drop an image or GIF, or browse</h2>
+          <p class="dropzone-desc">
+            Retains full original resolution with lossless PNG output for screenshots, plus frame-by-frame chroma keying and customizable compression levels for animated GIFs. 100% client-side.
+          </p>
+
+          <div class="dropzone-actions">
+            <button type="button" id="btn-browse" class="btn btn-primary">
+              Select Image / GIF
+            </button>
+            <input type="file" id="file-input" accept="image/*,.gif" class="visually-hidden">
+
+            <button type="button" id="btn-sample-img" class="btn btn-secondary">
+              Load Sample Screenshot
+            </button>
+            <button type="button" id="btn-sample-gif" class="btn btn-secondary">
+              Load Sample GIF
+            </button>
+          </div>
+
+          <div class="dropzone-hint">
+            Tip: Press <kbd>Ctrl + V</kbd> (or <kbd>Cmd + V</kbd>) anywhere on this page to paste directly from your clipboard.
+          </div>
+        </div>
+      </section>
+
+      <!-- Workbench (Hidden until image or GIF is loaded) -->
+      <section id="workbench" class="workbench hidden" aria-label="Chroma Key Workspace">
+
+        <!-- Workbench Top Control Bar -->
+        <div class="workbench-bar">
+          <div class="workbench-bar-left">
+            <button type="button" id="btn-new-file" class="btn btn-secondary btn-sm" title="Clear current media and load another">
+              &larr; New File
+            </button>
+            <span class="workbench-divider"></span>
+            <button type="button" id="btn-compare" class="btn btn-secondary btn-sm" title="Click and hold to view original unkeyed image">
+              Hold: Compare
+            </button>
+            <span class="workbench-divider"></span>
+            <div class="btn-group" role="group" aria-label="Zoom controls">
+              <button type="button" class="btn btn-secondary btn-sm zoom-btn active" data-zoom="fit">Fit</button>
+              <button type="button" class="btn btn-secondary btn-sm zoom-btn" data-zoom="1">100%</button>
+              <button type="button" class="btn btn-secondary btn-sm zoom-btn" data-zoom="2">200%</button>
+            </div>
+          </div>
+
+          <div class="workbench-bar-right">
+            <div class="bg-swatch-group" role="group" aria-label="Preview transparency background">
+              <span class="meta-label">BG:</span>
+              <button type="button" class="bg-swatch active" data-bg="checker-dark" title="Dark Checkerboard"></button>
+              <button type="button" class="bg-swatch" data-bg="checker-light" title="Light Checkerboard"></button>
+              <button type="button" class="bg-swatch" data-bg="solid-black" title="Solid Black (spot green halos)"></button>
+              <button type="button" class="bg-swatch" data-bg="solid-white" title="Solid White"></button>
+              <button type="button" class="bg-swatch" data-bg="solid-magenta" title="Solid Magenta (VFX edge check)"></button>
+            </div>
+            <span class="workbench-divider"></span>
+            <span class="meta-item"><strong id="meta-dims">0 &times; 0 px</strong></span>
+            <span class="meta-item"><strong id="meta-type">PNG</strong></span>
+          </div>
+        </div>
+
+        <!-- GIF Playback Bar (Visible only for animated GIFs) -->
+        <div id="gif-playback-bar" class="gif-playback-bar hidden">
+          <div class="gif-playback-left">
+            <button type="button" id="btn-gif-play" class="btn btn-primary btn-sm">Pause</button>
+            <button type="button" id="btn-gif-prev" class="btn btn-secondary btn-sm" title="Previous frame">&lsaquo; Prev</button>
+            <button type="button" id="btn-gif-next" class="btn btn-secondary btn-sm" title="Next frame">Next &rsaquo;</button>
+          </div>
+          <div class="gif-scrubber-wrap">
+            <input type="range" id="gif-scrubber" class="range-slider" min="0" max="0" value="0" aria-label="GIF frame scrubber">
+          </div>
+          <div class="gif-playback-meta">
+            <span>Frame <strong id="gif-frame-label">1 / 1</strong></span>
+            <span id="gif-delay-label">100ms</span>
+          </div>
+        </div>
+
+        <!-- Viewport Canvas Card -->
+        <div class="viewport-card">
+          <div id="canvas-mode-banner" class="canvas-mode-banner hidden">
+            <span id="canvas-mode-text">Click on the image to pick a key color</span>
+            <button type="button" id="btn-cancel-picker" class="btn btn-secondary btn-xs hidden">Cancel</button>
+          </div>
+          <div class="viewport-stage bg-checker-dark" id="viewport-stage">
+            <div class="canvas-wrapper" id="canvas-wrapper">
+              <canvas id="main-canvas" class="main-canvas"></canvas>
+              <canvas id="compare-canvas" class="compare-canvas hidden"></canvas>
+            </div>
+            <div id="compare-badge" class="compare-badge hidden">ORIGINAL</div>
+          </div>
+        </div>
+
+        <!-- Mode Tabs -->
+        <div class="controls-panel">
+          <div class="mode-tabs" role="tablist" aria-label="Keying Modes">
+            <button type="button" class="mode-tab active" id="tab-auto" role="tab" aria-selected="true" data-tab="auto">
+              Auto Chroma Key
+              <span class="tab-status-dot" id="auto-status-dot">ON</span>
+            </button>
+            <button type="button" class="mode-tab" id="tab-manual" role="tab" aria-selected="false" data-tab="manual">
+              Manual Select Tool
+              <span class="tab-count-badge" id="manual-ops-badge">0</span>
+            </button>
+          </div>
+
+          <!-- PANEL A: AUTO CHROMA KEY -->
+          <div id="panel-auto" class="tab-panel" role="tabpanel" aria-labelledby="tab-auto">
+            <div class="panel-top-row">
+              <label class="switch-label" for="toggle-auto-key">
+                <input type="checkbox" id="toggle-auto-key" class="switch-checkbox" checked>
+                <span class="switch-custom"></span>
+                <span class="switch-text">Enable Auto Green Screen / Chroma Key</span>
+              </label>
+
+              <button type="button" id="btn-reset-auto" class="btn btn-secondary btn-sm">
+                Reset Auto Settings
+              </button>
+            </div>
+
+            <!-- Key Color Selector -->
+            <div class="control-group-box">
+              <div class="control-group-row">
+                <div class="color-presets">
+                  <span class="control-sublabel">Key Color:</span>
+                  <button type="button" class="color-preset-btn active" data-color="#00ff00">
+                    <span class="swatch-dot" style="background:#00ff00;"></span>Green Screen
+                  </button>
+                  <button type="button" class="color-preset-btn" data-color="#0000ff">
+                    <span class="swatch-dot" style="background:#0000ff;"></span>Blue Screen
+                  </button>
+                  <button type="button" class="color-preset-btn" data-color="#ff00ff">
+                    <span class="swatch-dot" style="background:#ff00ff;"></span>Magenta
+                  </button>
+                </div>
+
+                <div class="color-custom-actions">
+                  <label class="color-picker-wrap" title="Choose custom key color">
+                    <input type="color" id="key-color-input" value="#00ff00">
+                    <span id="key-color-hex">#00FF00</span>
+                  </label>
+                  <button type="button" id="btn-eyedropper" class="btn btn-secondary btn-sm">
+                    Pick from Image
+                  </button>
+                </div>
+              </div>
+
+              <!-- Quick Intensity Presets -->
+              <div class="control-group-row intensity-presets-row">
+                <span class="control-sublabel">Intensity Presets:</span>
+                <div class="intensity-presets">
+                  <button type="button" class="preset-pill" data-intensity="22" data-smooth="12" data-despill="35" data-choke="0">Subtle</button>
+                  <button type="button" class="preset-pill active" data-intensity="42" data-smooth="18" data-despill="65" data-choke="0">Standard</button>
+                  <button type="button" class="preset-pill" data-intensity="62" data-smooth="22" data-despill="85" data-choke="1">Strong</button>
+                  <button type="button" class="preset-pill" data-intensity="80" data-smooth="26" data-despill="100" data-choke="2">Aggressive</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sliders Grid -->
+            <div class="sliders-grid">
+              <div class="slider-control">
+                <div class="slider-header">
+                  <label for="slider-intensity">Key Intensity</label>
+                  <span class="slider-value" id="val-intensity">42%</span>
+                </div>
+                <input type="range" id="slider-intensity" class="range-slider" min="0" max="100" value="42">
+                <span class="slider-hint">Higher removes wider shades of green / key color</span>
+              </div>
+
+              <div class="slider-control">
+                <div class="slider-header">
+                  <label for="slider-smoothness">Edge Smoothness</label>
+                  <span class="slider-value" id="val-smoothness">18%</span>
+                </div>
+                <input type="range" id="slider-smoothness" class="range-slider" min="0" max="100" value="18">
+                <span class="slider-hint">Feathers edge alpha for clean hair, antlers &amp; curves</span>
+              </div>
+
+              <div class="slider-control">
+                <div class="slider-header">
+                  <label for="slider-despill">Spill Suppression (Despill)</label>
+                  <span class="slider-value" id="val-despill">65%</span>
+                </div>
+                <input type="range" id="slider-despill" class="range-slider" min="0" max="100" value="65">
+                <span class="slider-hint">Neutralizes green fringe/halo without affecting yellows or reds</span>
+              </div>
+
+              <div class="slider-control">
+                <div class="slider-header">
+                  <label for="slider-choke">Edge Choke (Erode)</label>
+                  <span class="slider-value" id="val-choke">0 px</span>
+                </div>
+                <input type="range" id="slider-choke" class="range-slider" min="0" max="4" step="1" value="0">
+                <span class="slider-hint">Trims stubborn 1&ndash;4px green borders on compressed screenshots</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL B: MANUAL SELECT TOOL (PHOTOSHOP-STYLE) -->
+          <div id="panel-manual" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-manual">
+            <div class="panel-top-row">
+              <div class="manual-tools-bar" role="group" aria-label="Manual selection tools">
+                <button type="button" class="manual-tool-btn active" data-tool="wand" title="Click a region to remove contiguous pixels of similar color (like Photoshop Magic Wand)">
+                  Magic Wand (Contiguous)
+                </button>
+                <button type="button" class="manual-tool-btn" data-tool="color" title="Click a color to remove it everywhere across the image">
+                  Color Select (Global)
+                </button>
+                <button type="button" class="manual-tool-btn" data-tool="erase" title="Paint directly on the image to erase to transparent">
+                  Erase Brush
+                </button>
+                <button type="button" class="manual-tool-btn" data-tool="restore" title="Paint directly on the image to restore original pixels">
+                  Restore Brush
+                </button>
+              </div>
+
+              <div class="manual-history-bar">
+                <button type="button" id="btn-undo" class="btn btn-secondary btn-sm" disabled title="Undo last manual edit (Ctrl+Z)">Undo</button>
+                <button type="button" id="btn-redo" class="btn btn-secondary btn-sm" disabled title="Redo manual edit (Ctrl+Y)">Redo</button>
+                <button type="button" id="btn-clear-manual" class="btn btn-danger btn-sm" disabled title="Clear all manual edits">Clear Manual</button>
+              </div>
+            </div>
+
+            <div class="sliders-grid">
+              <div class="slider-control" id="group-manual-tolerance">
+                <div class="slider-header">
+                  <label for="slider-manual-tolerance">Selection Intensity / Tolerance</label>
+                  <span class="slider-value" id="val-manual-tolerance">32</span>
+                </div>
+                <input type="range" id="slider-manual-tolerance" class="range-slider" min="1" max="100" value="32">
+                <span class="slider-hint">Higher tolerance selects a broader range of similar colors on click</span>
+              </div>
+
+              <div class="slider-control" id="group-manual-softness">
+                <div class="slider-header">
+                  <label for="slider-manual-softness">Selection Feather</label>
+                  <span class="slider-value" id="val-manual-softness">10%</span>
+                </div>
+                <input type="range" id="slider-manual-softness" class="range-slider" min="0" max="50" value="10">
+                <span class="slider-hint">Softens the boundary of removed color selections</span>
+              </div>
+
+              <div class="slider-control hidden" id="group-brush-size">
+                <div class="slider-header">
+                  <label for="slider-brush-size">Brush Size</label>
+                  <span class="slider-value" id="val-brush-size">24 px</span>
+                </div>
+                <input type="range" id="slider-brush-size" class="range-slider" min="4" max="120" value="24">
+                <span class="slider-hint">Drag on the canvas to erase or restore pixels directly</span>
+              </div>
+            </div>
+
+            <div class="manual-tip-row">
+              <span id="manual-tool-hint">Click directly on any color region in the canvas above to remove connected pixels. You can combine this with Auto Chroma Key or turn Auto Key off for 100% manual removal.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export Panel -->
+        <div class="export-panel">
+          <!-- STATIC IMAGE EXPORT -->
+          <div id="export-static" class="export-section">
+            <div class="export-info">
+              <h2 class="export-title">Export Lossless PNG</h2>
+              <p class="export-desc">
+                Retains exact original resolution (<strong id="export-static-dims">0 &times; 0 px</strong>) with full 32-bit RGBA transparency and zero lossy compression.
+              </p>
+            </div>
+            <div class="export-actions">
+              <button type="button" id="btn-download-png" class="btn btn-primary">
+                Download PNG (Original Resolution)
+              </button>
+              <button type="button" id="btn-copy-png" class="btn btn-secondary">
+                Copy PNG to Clipboard
+              </button>
+            </div>
+          </div>
+
+          <!-- ANIMATED GIF EXPORT -->
+          <div id="export-gif" class="export-section hidden">
+            <div class="gif-export-header">
+              <div>
+                <h2 class="export-title">Export Chroma-Keyed GIF</h2>
+                <p class="export-desc">
+                  Choose a GIF compression level or select <strong>None</strong> to preserve original resolution, all frames, and maximum 255-color local palettes.
+                </p>
+              </div>
+              <div class="gif-size-badge" id="gif-size-info">Original: --</div>
+            </div>
+
+            <!-- Compression Level Cards -->
+            <div class="compression-grid" role="radiogroup" aria-label="GIF Compression Level">
+              <button type="button" class="compression-card active" data-level="none">
+                <span class="comp-name">None (Lossless)</span>
+                <span class="comp-spec">100% res &bull; 255 colors &bull; All frames</span>
+              </button>
+              <button type="button" class="compression-card" data-level="light">
+                <span class="comp-name">Light</span>
+                <span class="comp-spec">100% res &bull; 128 colors &bull; Light LZW</span>
+              </button>
+              <button type="button" class="compression-card" data-level="medium">
+                <span class="comp-name">Medium</span>
+                <span class="comp-spec">100% res &bull; 64 colors &bull; Medium LZW</span>
+              </button>
+              <button type="button" class="compression-card" data-level="heavy">
+                <span class="comp-name">Heavy</span>
+                <span class="comp-spec">75% res &bull; 32 colors &bull; Max LZW</span>
+              </button>
+            </div>
+
+            <!-- Fine GIF Options Row -->
+            <div class="gif-fine-options">
+              <div class="fine-option">
+                <label for="gif-opt-colors">Palette Colors</label>
+                <select id="gif-opt-colors" class="select-input">
+                  <option value="255" selected>255 (Max)</option>
+                  <option value="128">128</option>
+                  <option value="64">64</option>
+                  <option value="32">32</option>
+                  <option value="16">16</option>
+                </select>
+              </div>
+
+              <div class="fine-option">
+                <label for="gif-opt-scale">Resolution</label>
+                <select id="gif-opt-scale" class="select-input">
+                  <option value="1" selected>100% (Original)</option>
+                  <option value="0.75">75%</option>
+                  <option value="0.5">50%</option>
+                </select>
+              </div>
+
+              <div class="fine-option">
+                <label for="gif-opt-frames">Frames</label>
+                <select id="gif-opt-frames" class="select-input">
+                  <option value="1" selected>Keep All Frames</option>
+                  <option value="2">Half Frames (2x smaller)</option>
+                </select>
+              </div>
+
+              <div class="fine-option">
+                <label for="gif-opt-fuzz">LZW Lossy Fuzz</label>
+                <select id="gif-opt-fuzz" class="select-input">
+                  <option value="0" selected>0 (None)</option>
+                  <option value="6">Light (6)</option>
+                  <option value="14">Medium (14)</option>
+                  <option value="24">Heavy (24)</option>
+                </select>
+              </div>
+
+              <div class="fine-option fine-option-check">
+                <label class="switch-label" for="gif-opt-dither">
+                  <input type="checkbox" id="gif-opt-dither" class="switch-checkbox">
+                  <span class="switch-custom"></span>
+                  <span class="switch-text">Dither</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div id="gif-progress-wrap" class="gif-progress-wrap hidden">
+              <div class="gif-progress-bar">
+                <div id="gif-progress-fill" class="gif-progress-fill" style="width: 0%;"></div>
+              </div>
+              <span id="gif-progress-text" class="gif-progress-text">Encoding frame 0 / 0...</span>
+            </div>
+
+            <div class="export-actions">
+              <button type="button" id="btn-export-gif" class="btn btn-primary">
+                Export Transparent GIF
+              </button>
+              <button type="button" id="btn-download-frame-png" class="btn btn-secondary">
+                Download Current Frame (PNG)
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Protip Box -->
+      <div class="protip-box">
+        <strong>Protip:</strong> Switch the preview background to <strong>Solid Black</strong> or <strong>Solid Magenta</strong> to instantly spot faint green halos around edges, then bump up <strong>Spill Suppression</strong> or <strong>Edge Choke</strong> by 1px for a razor-sharp cutout.
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container tool-wide-container">
+      <div class="footer-content">
+        <span>NORTHSTAR's tools &mdash; Chroma Key</span>
+        <span>100% Client-Side &bull; Original Resolution</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="alert" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="gif-codec.js"></script>
+  <script src="tool.js"></script>
+</body>
+</html>
