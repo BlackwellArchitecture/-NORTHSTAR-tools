@@ -120,20 +120,50 @@
           </div>
         </div>
 
-        <!-- GIF Playback Bar (Visible only for animated GIFs) -->
+        <!-- GIF Playback & Loop Bar (Visible only for animated GIFs) -->
         <div id="gif-playback-bar" class="gif-playback-bar hidden">
-          <div class="gif-playback-left">
-            <button type="button" id="btn-gif-play" class="btn btn-primary btn-sm">Pause</button>
-            <button type="button" id="btn-gif-prev" class="btn btn-secondary btn-sm" title="Previous frame">&lsaquo; Prev</button>
-            <button type="button" id="btn-gif-next" class="btn btn-secondary btn-sm" title="Next frame">Next &rsaquo;</button>
+          <div class="gif-playback-row">
+            <div class="gif-playback-left">
+              <button type="button" id="btn-gif-play" class="btn btn-primary btn-sm">Pause</button>
+              <button type="button" id="btn-gif-prev" class="btn btn-secondary btn-sm" title="Previous frame">&lsaquo; Prev</button>
+              <button type="button" id="btn-gif-next" class="btn btn-secondary btn-sm" title="Next frame">Next &rsaquo;</button>
+            </div>
+            <div class="gif-scrubber-wrap">
+              <div class="gif-scrubber-track">
+                <div id="gif-loop-highlight" class="gif-loop-highlight"></div>
+                <input type="range" id="gif-scrubber" class="range-slider" min="0" max="0" value="0" aria-label="GIF frame scrubber">
+              </div>
+            </div>
+            <div class="gif-playback-meta">
+              <span>Frame <strong id="gif-frame-label">1 / 1</strong></span>
+              <span id="gif-delay-label">100ms</span>
+            </div>
           </div>
-          <div class="gif-scrubber-wrap">
-            <input type="range" id="gif-scrubber" class="range-slider" min="0" max="0" value="0" aria-label="GIF frame scrubber">
+
+          <div class="gif-loop-row">
+            <div class="gif-loop-actions">
+              <button type="button" id="btn-detect-loop" class="btn btn-primary btn-sm" title="Analyze frames to find the cleanest seamless loop point and trim off jarring cuts">
+                Detect Loop
+              </button>
+              <button type="button" id="btn-reset-loop" class="btn btn-secondary btn-sm hidden" title="Restore full untrimmed GIF frame range">
+                Reset Full Range
+              </button>
+              <span id="gif-loop-status" class="gif-loop-status">Full GIF (untrimmed)</span>
+            </div>
+
+            <div class="gif-trim-controls">
+              <label class="trim-field" for="gif-loop-start">
+                <span>Start</span>
+                <input type="number" id="gif-loop-start" class="trim-input" min="1" max="1" value="1">
+              </label>
+              <label class="trim-field" for="gif-loop-end">
+                <span>End</span>
+                <input type="number" id="gif-loop-end" class="trim-input" min="1" max="1" value="1">
+              </label>
+            </div>
           </div>
-          <div class="gif-playback-meta">
-            <span>Frame <strong id="gif-frame-label">1 / 1</strong></span>
-            <span id="gif-delay-label">100ms</span>
-          </div>
+
+          <div id="gif-loop-candidates" class="gif-loop-candidates hidden"></div>
         </div>
 
         <!-- Viewport Canvas Card -->

@@ -22,6 +22,10 @@
     staticData: null,
     gifFrames: [],
     gifFrameIndex: 0,
+    gifLoopStart: 0,
+    gifLoopEnd: 0,
+    gifLoopDetected: false,
+    gifLoopCandidates: [],
     gifPlaying: false,
     gifTimer: null,
 
@@ -81,8 +85,15 @@
     btnGifPrev: document.getElementById("btn-gif-prev"),
     btnGifNext: document.getElementById("btn-gif-next"),
     gifScrubber: document.getElementById("gif-scrubber"),
+    gifLoopHighlight: document.getElementById("gif-loop-highlight"),
     gifFrameLabel: document.getElementById("gif-frame-label"),
     gifDelayLabel: document.getElementById("gif-delay-label"),
+    btnDetectLoop: document.getElementById("btn-detect-loop"),
+    btnResetLoop: document.getElementById("btn-reset-loop"),
+    gifLoopStatus: document.getElementById("gif-loop-status"),
+    gifLoopStartInput: document.getElementById("gif-loop-start"),
+    gifLoopEndInput: document.getElementById("gif-loop-end"),
+    gifLoopCandidates: document.getElementById("gif-loop-candidates"),
 
     canvasModeBanner: document.getElementById("canvas-mode-banner"),
     canvasModeText: document.getElementById("canvas-mode-text"),
@@ -602,6 +613,10 @@
     state.staticData = opts.staticData || null;
     state.gifFrames = opts.gifFrames || [];
     state.gifFrameIndex = 0;
+    state.gifLoopStart = 0;
+    state.gifLoopEnd = Math.max(0, state.gifFrames.length - 1);
+    state.gifLoopDetected = false;
+    state.gifLoopCandidates = [];
     state.manualOps = [];
     state.redoOps = [];
     state.eyedropperActive = false;
@@ -624,7 +639,14 @@
       el.exportGif.classList.remove("hidden");
       el.gifScrubber.max = String(Math.max(0, state.gifFrames.length - 1));
       el.gifScrubber.value = "0";
+      el.gifLoopStartInput.min = "1";
+      el.gifLoopStartInput.max = String(Math.max(1, state.gifFrames.length));
+      el.gifLoopEndInput.min = "1";
+      el.gifLoopEndInput.max = String(Math.max(1, state.gifFrames.length));
+      el.gifLoopCandidates.innerHTML = "";
+      el.gifLoopCandidates.classList.add("hidden");
       el.gifSizeInfo.textContent = `Original: ${formatBytes(state.originalFileSize)}`;
+      updateLoopTrimUI();
       updateGifFrameUI();
       startGifPlayback();
     } else {
@@ -849,7 +871,10 @@
   async function loadSampleGif() {
     const w = 320;
     const h = 240;
-    const frameCount = 10;
+    // 16 frames with a 10-frame true animation cycle (1.6 cycles)
+    // so "Detect Loop" can demonstrate trimming off the jarring cut seamlessly!
+    const cycleLen = 10;
+    const frameCount = 16;
     const tmp = document.createElement("canvas");
     tmp.width = w;
     tmp.height = h;
@@ -857,7 +882,7 @@
 
     const frames = [];
     for (let i = 0; i < frameCount; i++) {
-      const phase = (i / frameCount) * Math.PI * 2;
+      const phase = ((i % cycleLen) / cycleLen) * Math.PI * 2;
       drawSampleCharacter(ctx, w, h, phase);
       const imgData = ctx.getImageData(0, 0, w, h);
       frames.push({
@@ -882,8 +907,281 @@
   }
 
   // =========================================================================
-  // GIF PLAYBACK CONTROLS
+  // GIF PLAYBACK & LOOP DETECTION CONTROLS
   // =========================================================================
+  function isLoopTrimmed() {
+    return (
+      state.isGif &&
+      state.gifFrames.length > 0 &&
+      (state.gifLoopStart > 0 || state.gifLoopEnd < state.gifFrames.length - 1)
+    );
+  }
+
+  function updateLoopTrimUI(statusMessage, matchClass) {
+    if (!state.isGif) return;
+    const total = state.gifFrames.length;
+    const s = state.gifLoopStart;
+    const e = state.gifLoopEnd;
+    const count = e - s + 1;
+
+    el.gifLoopStartInput.value = String(s + 1);
+    el.gifLoopEndInput.value = String(e + 1);
+
+    // Highlight active loop segment on scrubber track
+    if (total > 1) {
+      const leftPct = (s / (total - 1)) * 100;
+      const rightPct = (e / (total - 1)) * 100;
+      el.gifLoopHighlight.style.left = leftPct + "%";
+      el.gifLoopHighlight.style.width = Math.max(2, rightPct - leftPct) + "%";
+    } else {
+      el.gifLoopHighlight.style.left = "0%";
+      el.gifLoopHighlight.style.width = "100%";
+    }
+
+    const trimmed = isLoopTrimmed();
+    el.btnResetLoop.classList.toggle("hidden", !trimmed);
+
+    el.gifLoopStatus.classList.remove("match-high", "match-warn");
+    if (statusMessage) {
+      el.gifLoopStatus.textContent = statusMessage;
+      if (matchClass) el.gifLoopStatus.classList.add(matchClass);
+    } else if (trimmed) {
+      el.gifLoopStatus.textContent = `Loop range: Frames ${s + 1}\u2013${e + 1} (${count} of ${total} frames)`;
+      el.gifLoopStatus.classList.add("match-high");
+    } else {
+      el.gifLoopStatus.textContent = `Full GIF (${total} frames, untrimmed)`;
+    }
+
+    el.metaType.textContent = trimmed
+      ? `GIF (${count}/${total} frames)`
+      : `GIF (${total} frames)`;
+  }
+
+  function applyLoopRange(start, end, statusMessage, matchClass) {
+    if (!state.isGif || state.gifFrames.length === 0) return;
+    const maxIdx = state.gifFrames.length - 1;
+    state.gifLoopStart = Math.max(0, Math.min(maxIdx, start));
+    state.gifLoopEnd = Math.max(state.gifLoopStart, Math.min(maxIdx, end));
+
+    if (state.gifFrameIndex < state.gifLoopStart || state.gifFrameIndex > state.gifLoopEnd) {
+      state.gifFrameIndex = state.gifLoopStart;
+    }
+
+    updateLoopTrimUI(statusMessage, matchClass);
+    updateGifFrameUI();
+    renderCurrentFrame();
+  }
+
+  function computeFrameFingerprint(rgba, srcW, srcH, fpW, fpH) {
+    // Downsample processed RGBA to fpW x fpH premultiplied RGBA fingerprint
+    const fp = new Float32Array(fpW * fpH * 4);
+    const xStep = srcW / fpW;
+    const yStep = srcH / fpH;
+    let p = 0;
+    for (let y = 0; y < fpH; y++) {
+      const sy = Math.min(srcH - 1, Math.floor((y + 0.5) * yStep));
+      const rowOff = sy * srcW;
+      for (let x = 0; x < fpW; x++) {
+        const sx = Math.min(srcW - 1, Math.floor((x + 0.5) * xStep));
+        const off = (rowOff + sx) * 4;
+        const a = rgba[off + 3] / 255;
+        fp[p++] = rgba[off] * a;
+        fp[p++] = rgba[off + 1] * a;
+        fp[p++] = rgba[off + 2] * a;
+        fp[p++] = rgba[off + 3];
+      }
+    }
+    return fp;
+  }
+
+  function fingerprintDiff(fpA, fpB) {
+    let sum = 0;
+    const len = fpA.length;
+    for (let i = 0; i < len; i++) {
+      const d = fpA[i] - fpB[i];
+      sum += d < 0 ? -d : d;
+    }
+    return sum / len;
+  }
+
+  async function detectGifLoop() {
+    if (!state.isGif) return;
+    const n = state.gifFrames.length;
+    if (n < 6) {
+      showToast("GIF needs at least 6 frames to detect a seamless loop.");
+      return;
+    }
+
+    el.btnDetectLoop.disabled = true;
+    el.btnDetectLoop.textContent = "Analyzing...";
+    el.gifLoopStatus.textContent = "Analyzing frame motion & loop seams...";
+    el.gifLoopStatus.classList.remove("match-high", "match-warn");
+
+    // Yield once so button text updates before heavy computation
+    await new Promise((r) => setTimeout(r, 10));
+
+    try {
+      const fpW = 48;
+      const fpH = 48;
+      const fingerprints = new Array(n);
+
+      for (let i = 0; i < n; i++) {
+        const processed = processFrameData(state.gifFrames[i].data, state.width, state.height);
+        fingerprints[i] = computeFrameFingerprint(processed, state.width, state.height, fpW, fpH);
+      }
+
+      // Compute consecutive frame step diffs to gauge normal motion speed
+      const stepDiffs = new Float32Array(n - 1);
+      let totalStepDiff = 0;
+      for (let i = 0; i < n - 1; i++) {
+        const d = fingerprintDiff(fingerprints[i], fingerprints[i + 1]);
+        stepDiffs[i] = d;
+        totalStepDiff += d;
+      }
+      const avgStepDiff = totalStepDiff / Math.max(1, n - 1);
+
+      if (avgStepDiff < 0.05) {
+        updateLoopTrimUI("GIF appears static (no repeating motion detected)", "match-warn");
+        showToast("GIF appears static — no loop cut needed.");
+        return;
+      }
+
+      // Prefix sums of stepDiffs so we can check motion inside any [start..end] in O(1)
+      const stepPrefix = new Float32Array(n);
+      for (let i = 0; i < n - 1; i++) {
+        stepPrefix[i + 1] = stepPrefix[i] + stepDiffs[i];
+      }
+
+      // Pairwise diff cache for speed
+      const diffCache = new Float32Array(n * n);
+      diffCache.fill(-1);
+      function getDiff(a, b) {
+        if (a === b) return 0;
+        const idx = a < b ? a * n + b : b * n + a;
+        let v = diffCache[idx];
+        if (v < 0) {
+          v = fingerprintDiff(fingerprints[a], fingerprints[b]);
+          diffCache[idx] = v;
+        }
+        return v;
+      }
+
+      const minLen = Math.max(4, Math.floor(n * 0.22));
+      const rawCandidates = [];
+
+      // Search all candidate seamless loops [start .. end] where frame[end + 1] matches frame[start]
+      for (let start = 0; start < n - minLen; start++) {
+        for (let end = start + minLen - 1; end < n - 1; end++) {
+          const len = end - start + 1;
+          const innerMotion = (stepPrefix[end] - stepPrefix[start]) / Math.max(1, len - 1);
+          // Skip frozen/static segments
+          if (innerMotion < avgStepDiff * 0.35) continue;
+
+          // Multi-frame temporal window matching (matches both pose AND velocity/direction)
+          const nextIdx = end + 1;
+          let errSum = getDiff(start, nextIdx);
+          let wSum = 1.0;
+
+          if (nextIdx + 1 < n && start + 1 <= end) {
+            errSum += getDiff(start + 1, nextIdx + 1) * 0.7;
+            wSum += 0.7;
+          }
+          if (start > 0) {
+            errSum += getDiff(start - 1, end) * 0.7;
+            wSum += 0.7;
+          }
+          if (nextIdx + 2 < n && start + 2 <= end) {
+            errSum += getDiff(start + 2, nextIdx + 2) * 0.35;
+            wSum += 0.35;
+          }
+
+          const seamErr = errSum / wSum;
+          const ratio = seamErr / Math.max(avgStepDiff, 0.5);
+          const confidence = Math.round(Math.max(0, Math.min(100, 100 * Math.exp(-0.55 * ratio))));
+
+          // Tiny tie-breaker preferring earlier start & clean single-cycle length
+          const score = seamErr + start * 0.0002 + len * 0.0001;
+          rawCandidates.push({ start, end, len, seamErr, confidence, score });
+        }
+      }
+
+      if (rawCandidates.length === 0) {
+        updateLoopTrimUI("Could not find a repeating loop range", "match-warn");
+        showToast("No loopable range found.");
+        return;
+      }
+
+      rawCandidates.sort((a, b) => a.score - b.score);
+
+      // Pick up to 3 distinct loop candidates
+      const topCandidates = [];
+      for (let i = 0; i < rawCandidates.length && topCandidates.length < 3; i++) {
+        const c = rawCandidates[i];
+        const tooClose = topCandidates.some(
+          (t) => Math.abs(t.len - c.len) <= 1 && Math.abs(t.start - c.start) <= 2
+        );
+        if (!tooClose) {
+          topCandidates.push(c);
+        }
+      }
+
+      state.gifLoopCandidates = topCandidates;
+      state.gifLoopDetected = true;
+
+      const best = topCandidates[0];
+      const isGood = best.confidence >= 65;
+      const msg = isGood
+        ? `Loop detected: Frames ${best.start + 1}\u2013${best.end + 1} (${best.len} frames, ${best.confidence}% match)`
+        : `Low confidence (${best.confidence}% \u2014 chaotic/non-repeating motion): Best seam ${best.start + 1}\u2013${best.end + 1}`;
+
+      renderLoopCandidates(0);
+      applyLoopRange(best.start, best.end, msg, isGood ? "match-high" : "match-warn");
+      startGifPlayback();
+
+      showToast(
+        isGood
+          ? `Loop calibrated: Frames ${best.start + 1}\u2013${best.end + 1} (${best.confidence}% seamless match)`
+          : `Low loop confidence (${best.confidence}%) — GIF may be chaotic or non-looping`
+      );
+    } finally {
+      el.btnDetectLoop.disabled = false;
+      el.btnDetectLoop.textContent = "Detect Loop";
+    }
+  }
+
+  function renderLoopCandidates(activeIdx) {
+    if (!state.gifLoopCandidates || state.gifLoopCandidates.length <= 1) {
+      el.gifLoopCandidates.innerHTML = "";
+      el.gifLoopCandidates.classList.add("hidden");
+      return;
+    }
+
+    el.gifLoopCandidates.classList.remove("hidden");
+    el.gifLoopCandidates.innerHTML =
+      `<span class="meta-label">Detected loops:</span>` +
+      state.gifLoopCandidates
+        .map((c, idx) => {
+          const label = idx === 0 ? "Best" : `Alt ${idx}`;
+          return `<button type="button" class="loop-candidate-btn${idx === activeIdx ? " active" : ""}" data-cand-idx="${idx}">${label}: ${c.start + 1}\u2013${c.end + 1} (${c.len}f, ${c.confidence}%)</button>`;
+        })
+        .join("");
+
+    el.gifLoopCandidates.querySelectorAll(".loop-candidate-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = parseInt(btn.dataset.candIdx, 10);
+        const c = state.gifLoopCandidates[idx];
+        if (!c) return;
+        const isGood = c.confidence >= 65;
+        const msg = isGood
+          ? `Loop selected: Frames ${c.start + 1}\u2013${c.end + 1} (${c.len} frames, ${c.confidence}% match)`
+          : `Low confidence (${c.confidence}%): Frames ${c.start + 1}\u2013${c.end + 1}`;
+        renderLoopCandidates(idx);
+        applyLoopRange(c.start, c.end, msg, isGood ? "match-high" : "match-warn");
+        startGifPlayback();
+      });
+    });
+  }
+
   function updateGifFrameUI() {
     if (!state.isGif) return;
     const total = state.gifFrames.length;
@@ -900,7 +1198,11 @@
     const delay = Math.max(30, current ? current.delay : 100);
     state.gifTimer = setTimeout(() => {
       if (!state.gifPlaying) return;
-      state.gifFrameIndex = (state.gifFrameIndex + 1) % state.gifFrames.length;
+      let next = state.gifFrameIndex + 1;
+      if (next > state.gifLoopEnd || next < state.gifLoopStart) {
+        next = state.gifLoopStart;
+      }
+      state.gifFrameIndex = next;
       updateGifFrameUI();
       renderCurrentFrame();
       stepGifLoop();
@@ -910,6 +1212,9 @@
   function startGifPlayback() {
     if (!state.isGif || state.gifFrames.length <= 1) return;
     resetGifPlayback();
+    if (state.gifFrameIndex < state.gifLoopStart || state.gifFrameIndex > state.gifLoopEnd) {
+      state.gifFrameIndex = state.gifLoopStart;
+    }
     state.gifPlaying = true;
     updateGifFrameUI();
     stepGifLoop();
@@ -1184,13 +1489,14 @@
       }
 
       const processedFrames = [];
-      const totalSrc = state.gifFrames.length;
+      const loopStart = state.gifLoopStart;
+      const loopEnd = state.gifLoopEnd;
 
-      for (let i = 0; i < totalSrc; i += frameStep) {
+      for (let i = loopStart; i <= loopEnd; i += frameStep) {
         const frame = state.gifFrames[i];
         // Sum delays of skipped frames to preserve animation speed
         let combinedDelay = frame.delay;
-        for (let k = 1; k < frameStep && i + k < totalSrc; k++) {
+        for (let k = 1; k < frameStep && i + k <= loopEnd; k++) {
           combinedDelay += state.gifFrames[i + k].delay;
         }
 
@@ -1228,9 +1534,10 @@
         }
       );
 
-      downloadBlob(blob, `${state.fileName}-chroma-key.gif`);
-      el.gifSizeInfo.textContent = `Original: ${formatBytes(state.originalFileSize)} \u2192 Exported: ${formatBytes(blob.size)}`;
-      showToast(`Exported transparent GIF (${outW}\u00d7${outH}, ${formatBytes(blob.size)})`);
+      const suffix = isLoopTrimmed() ? "-chroma-key-loop.gif" : "-chroma-key.gif";
+      downloadBlob(blob, `${state.fileName}${suffix}`);
+      el.gifSizeInfo.textContent = `Original: ${formatBytes(state.originalFileSize)} \u2192 Exported: ${formatBytes(blob.size)} (${processedFrames.length}f)`;
+      showToast(`Exported transparent GIF (${outW}\u00d7${outH}, ${processedFrames.length} frames, ${formatBytes(blob.size)})`);
     } catch (err) {
       console.error(err);
       showToast("GIF export failed: " + err.message);
@@ -1375,7 +1682,7 @@
     });
   });
 
-  // GIF Playback buttons
+  // GIF Playback & Loop Detection buttons
   el.btnGifPlay.addEventListener("click", () => {
     if (state.gifPlaying) pauseGifPlayback();
     else startGifPlayback();
@@ -1383,14 +1690,22 @@
 
   el.btnGifPrev.addEventListener("click", () => {
     pauseGifPlayback();
-    state.gifFrameIndex = (state.gifFrameIndex - 1 + state.gifFrames.length) % state.gifFrames.length;
+    let prev = state.gifFrameIndex - 1;
+    if (prev < state.gifLoopStart || prev > state.gifLoopEnd) {
+      prev = state.gifLoopEnd;
+    }
+    state.gifFrameIndex = prev;
     updateGifFrameUI();
     renderCurrentFrame();
   });
 
   el.btnGifNext.addEventListener("click", () => {
     pauseGifPlayback();
-    state.gifFrameIndex = (state.gifFrameIndex + 1) % state.gifFrames.length;
+    let next = state.gifFrameIndex + 1;
+    if (next > state.gifLoopEnd || next < state.gifLoopStart) {
+      next = state.gifLoopStart;
+    }
+    state.gifFrameIndex = next;
     updateGifFrameUI();
     renderCurrentFrame();
   });
@@ -1400,6 +1715,35 @@
     state.gifFrameIndex = parseInt(e.target.value, 10) || 0;
     updateGifFrameUI();
     renderCurrentFrame();
+  });
+
+  el.btnDetectLoop.addEventListener("click", detectGifLoop);
+
+  el.btnResetLoop.addEventListener("click", () => {
+    if (!state.isGif) return;
+    state.gifLoopDetected = false;
+    state.gifLoopCandidates = [];
+    el.gifLoopCandidates.innerHTML = "";
+    el.gifLoopCandidates.classList.add("hidden");
+    applyLoopRange(0, Math.max(0, state.gifFrames.length - 1));
+    showToast("Restored full untrimmed GIF range");
+  });
+
+  el.gifLoopStartInput.addEventListener("change", () => {
+    if (!state.isGif) return;
+    const val = (parseInt(el.gifLoopStartInput.value, 10) || 1) - 1;
+    const clampedStart = Math.max(0, Math.min(state.gifLoopEnd, val));
+    el.gifLoopCandidates.querySelectorAll(".loop-candidate-btn").forEach((b) => b.classList.remove("active"));
+    applyLoopRange(clampedStart, state.gifLoopEnd);
+  });
+
+  el.gifLoopEndInput.addEventListener("change", () => {
+    if (!state.isGif) return;
+    const maxIdx = Math.max(0, state.gifFrames.length - 1);
+    const val = (parseInt(el.gifLoopEndInput.value, 10) || state.gifFrames.length) - 1;
+    const clampedEnd = Math.max(state.gifLoopStart, Math.min(maxIdx, val));
+    el.gifLoopCandidates.querySelectorAll(".loop-candidate-btn").forEach((b) => b.classList.remove("active"));
+    applyLoopRange(state.gifLoopStart, clampedEnd);
   });
 
   // Mode Tabs
