@@ -75,6 +75,14 @@ const TOOLS = [
     path: "tools/chroma-key/",
     tag: "Image Utility",
     date: "2026"
+  },
+  {
+    id: "fisch-catch-message-generator",
+    title: "Fisch Catch Message Generator",
+    description: "Generate authentic Roblox Fisch catch messages using Roblox's Source Sans font and official Fischipedia data for 1,761 fish, 393 mutations, 25 rarities with gradients, attributes, sizes, weights, and catch odds.",
+    path: "tools/fisch-catch-message-generator/",
+    tag: "Roblox Fisch",
+    date: "2026"
   }
 ];
 

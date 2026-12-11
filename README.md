@@ -26,6 +26,10 @@ A fast, lightweight, zero-bloat tools hub built with a 2018 indie developer aest
 | **Quick Gamma** | `/tools/quick-gamma/` | Quickly adjust super dark screenshots to make them crystal clear as the final output. |
 | **Cinematic Screenshot** | `/tools/cinematic-screenshot/` | Transform pictures and screenshots into cinematic widescreen stills with movie letterbox bars, Instagram-inspired filters, vignette, and 35mm grain. |
 | **Roblox Large Image Decal Splitter** | `/tools/roblox-image-splitter/` | Split large images and billboards into perfectly squared decals for Roblox with auto-adjusters, guided store naming, and ZIP bulk export. Inspired by Sky Building on Roblox & TinselCity. |
+| **Pressure Timer Generator** | `/tools/pressure-timer-generator/` | Generate Roblox Pressure timers with the exact Roboto Bold font, End Timer (`#FF0000`) and Active Timer (`#FBCB08`) colors, custom sizing, black or transparent background, and PNG copy/download. |
+| **Roblox Chat Creator** | `/tools/roblox-chat-creator/` | Create authentic Roblox Player chats using Roblox's exact Builder Sans font and official default username colors. Export as transparent chat text, a grey translucent chat box, or overhead chat bubbles. |
+| **Chroma Key** | `/tools/chroma-key/` | Paste screenshots or animated GIFs to remove green screens with adjustable intensity at original lossless resolution. Includes spill suppression, manual select/magic wand, loop detection, and GIF compression controls. |
+| **Fisch Catch Message Generator** | `/tools/fisch-catch-message-generator/` | Generate authentic Roblox Fisch catch messages using Roblox's Source Sans font and official Fischipedia wiki data for 1,761 fish, 393 mutations, 25 rarities with gradients, attributes, sizes, weights, and catch odds. |
 
 ---
 

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fisch Catch Message Generator - NORTHSTAR's tools</title>
+  <meta name="description" content="Generate authentic Roblox Fisch catch messages using Roblox's Source Sans font, all 1,761 official fish, 393 mutations, 25 rarities with exact gradients, attributes, sizes, weights, and catch odds.">
+  <meta name="theme-color" content="#002B36">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="../../images/icon.png">
+  <link rel="apple-touch-icon" href="../../images/icon.png">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="tool.css">
+</head>
+<body>
+
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="container tool-wide-container">
+      <div class="header-content">
+        <img src="../../images/icon.png" alt="NORTHSTAR icon" class="site-icon">
+        <div class="site-title-group">
+          <span class="site-title"><a href="../../">NORTHSTAR's tools</a></span>
+          <span class="site-subtitle">Tools made for NORTHSTAR, and maybe for some people</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Top Tool Navigation Bar -->
+  <nav class="tool-nav-bar">
+    <div class="container tool-wide-container nav-container">
+      <a href="../../" class="back-link">&larr; Back to NORTHSTAR's tools</a>
+      <button class="share-tool-btn" id="share-page-btn" type="button" title="Copy link to this tool">Copy Tool Link</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="site-main">
+    <div class="container tool-wide-container">
+
+      <!-- Tool Header Block -->
+      <header class="tool-header-block">
+        <div class="tool-badge-row">
+          <span class="tool-badge">Roblox Fisch</span>
+          <span class="tool-badge">Source Sans Font</span>
+          <span class="tool-badge">1,761 Fish &amp; 393 Mutations</span>
+          <span class="tool-badge">PNG Export</span>
+        </div>
+        <h1 class="tool-main-title">Fisch Catch Message Generator</h1>
+        <p class="tool-lead-desc">
+          Generate accurate Roblox Fisch catch notifications using Roblox's Source Sans font and official Fischipedia wiki data for fish rarities, mutations, gradients, attributes, sizes, weights, and catch odds.
+        </p>
+      </header>
+
+      <!-- Workspace Grid -->
+      <section class="generator-grid" aria-label="Fisch Catch Message Generator Workspace">
+
+        <!-- Left Column: Controls -->
+        <div class="controls-column">
+
+          <!-- Quick Presets -->
+          <div class="panel">
+            <div class="panel-header-row">
+              <h2 class="panel-heading">Quick Presets</h2>
+              <button type="button" id="btn-random-catch" class="link-btn" title="Generate a random realistic catch">Randomize All</button>
+            </div>
+            <div class="preset-chips">
+              <button type="button" class="chip-btn active" data-preset="sailfish">Sparkling Big Amber Sailfish</button>
+              <button type="button" class="chip-btn" data-preset="nessie">SSG Mythical Nessie</button>
+              <button type="button" class="chip-btn" data-preset="megalodon">Aurora Megalodon</button>
+              <button type="button" class="chip-btn" data-preset="northstar">Northstar Serpent</button>
+              <button type="button" class="chip-btn" data-preset="broadcast">Server Broadcast</button>
+            </div>
+          </div>
+
+          <!-- Message Format -->
+          <div class="panel">
+            <h2 class="panel-heading">Message Format</h2>
+            <div class="control-group">
+              <div class="segmented-control" role="radiogroup" aria-label="Message Mode">
+                <button type="button" class="seg-btn active" data-mode="personal" aria-pressed="true">Personal Catch</button>
+                <button type="button" class="seg-btn" data-mode="server" aria-pressed="false">Server Broadcast</button>
+                <button type="button" class="seg-btn" data-mode="custom" aria-pressed="false">Custom Prefix</button>
+              </div>
+            </div>
+
+            <!-- Server Broadcast Player Name -->
+            <div id="server-options" class="control-row hidden">
+              <div class="control-group flex-1">
+                <label for="player-name" class="control-label">Player Name</label>
+                <input type="text" id="player-name" class="text-input" value="NORTHSTAR" placeholder="Username" autocomplete="off" spellcheck="false">
+              </div>
+              <div class="control-group color-group">
+                <label for="player-color" class="control-label">Name Color</label>
+                <div class="color-picker-wrap">
+                  <input type="color" id="player-color" class="color-input" value="#FFFFFF">
+                  <span class="color-hex" id="player-color-hex">#FFFFFF</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Custom Prefix -->
+            <div id="custom-prefix-group" class="control-group hidden">
+              <label for="custom-prefix" class="control-label">Prefix Text</label>
+              <input type="text" id="custom-prefix" class="text-input" value="You just caught a" placeholder="You just caught a" autocomplete="off" spellcheck="false">
+            </div>
+
+            <!-- Article (a / an) for Personal / Server -->
+            <div id="article-group" class="control-row compact-row">
+              <span class="control-label inline-label">Article</span>
+              <div class="segmented-control small-seg" role="radiogroup" aria-label="Article">
+                <button type="button" class="seg-btn active" data-article="a" aria-pressed="true">a (Game Default)</button>
+                <button type="button" class="seg-btn" data-article="an" aria-pressed="false">an</button>
+                <button type="button" class="seg-btn" data-article="" aria-pressed="false">None</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fish & Rarity -->
+          <div class="panel">
+            <h2 class="panel-heading">Fish &amp; Rarity</h2>
+
+            <!-- Searchable Fish Picker -->
+            <div class="control-group combobox-group">
+              <div class="control-label-row">
+                <label for="fish-input" class="control-label">Fish Name</label>
+                <span class="field-hint" id="fish-db-hint">1,761 official fish or type any custom name</span>
+              </div>
+              <div class="combobox-wrap">
+                <input
+                  type="text"
+                  id="fish-input"
+                  class="text-input"
+                  value="Sailfish"
+                  placeholder="Search fish or type custom name..."
+                  autocomplete="off"
+                  spellcheck="false"
+                  role="combobox"
+                  aria-expanded="false"
+                  aria-controls="fish-dropdown"
+                >
+                <button type="button" class="combo-clear-btn" id="fish-clear-btn" title="Clear fish search">&times;</button>
+                <div id="fish-dropdown" class="combo-dropdown hidden" role="listbox"></div>
+              </div>
+            </div>
+
+            <!-- Rarity Selector -->
+            <div class="control-row">
+              <div class="control-group flex-1">
+                <label for="rarity-select" class="control-label">Rarity / Fish Color</label>
+                <select id="rarity-select" class="select-input"></select>
+              </div>
+              <div class="control-group color-group hidden" id="custom-fish-color-group">
+                <label for="custom-fish-color" class="control-label">Custom Color</label>
+                <div class="color-picker-wrap">
+                  <input type="color" id="custom-fish-color" class="color-input" value="#776CB5">
+                  <span class="color-hex" id="custom-fish-color-hex">#776CB5</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Attributes, Size & Mutation -->
+          <div class="panel">
+            <h2 class="panel-heading">Attributes, Size &amp; Mutation</h2>
+
+            <!-- Attributes -->
+            <div class="control-group">
+              <span class="control-label">Attributes <span class="label-sub">(exact Fisch display order)</span></span>
+              <div class="attr-toggles" id="attr-toggles">
+                <button type="button" class="attr-btn" data-attr="Possessed" aria-pressed="false">
+                  <span class="swatch-dot" style="background:#aa5fff;"></span>Possessed
+                </button>
+                <button type="button" class="attr-btn" data-attr="Glitched" aria-pressed="false">
+                  <span class="swatch-dot" style="background:#237120;"></span>Glitched
+                </button>
+                <button type="button" class="attr-btn" data-attr="Shiny" aria-pressed="false">
+                  <span class="swatch-dot" style="background:#fff0bc;"></span><em>Shiny</em>
+                </button>
+                <button type="button" class="attr-btn active" data-attr="Sparkling" aria-pressed="true">
+                  <span class="swatch-dot" style="background:#fff0bc;"></span><em>Sparkling</em>
+                </button>
+                <button type="button" class="attr-btn" data-attr="Alpha" aria-pressed="false">
+                  <span class="swatch-dot" style="background:#4b8aff;"></span><em>Alpha</em>
+                </button>
+              </div>
+            </div>
+
+            <!-- Size -->
+            <div class="control-group">
+              <span class="control-label">Size Modifier</span>
+              <div class="segmented-control" role="radiogroup" aria-label="Size Modifier" id="size-control">
+                <button type="button" class="seg-btn" data-size="none" aria-pressed="false">Normal</button>
+                <button type="button" class="seg-btn" data-size="tiny" aria-pressed="false">Tiny</button>
+                <button type="button" class="seg-btn" data-size="small" aria-pressed="false">Small</button>
+                <button type="button" class="seg-btn active" data-size="big" aria-pressed="true">Big</button>
+                <button type="button" class="seg-btn" data-size="giant" aria-pressed="false">Giant</button>
+              </div>
+            </div>
+
+            <!-- Mutation Combobox -->
+            <div class="control-group combobox-group">
+              <div class="control-label-row">
+                <label for="mutation-input" class="control-label">Mutation</label>
+                <span class="field-hint" id="mutation-db-hint">388 official mutations or custom</span>
+              </div>
+              <div class="combobox-wrap">
+                <input
+                  type="text"
+                  id="mutation-input"
+                  class="text-input"
+                  value="Amber"
+                  placeholder="None — search mutation or type custom..."
+                  autocomplete="off"
+                  spellcheck="false"
+                  role="combobox"
+                  aria-expanded="false"
+                  aria-controls="mutation-dropdown"
+                >
+                <button type="button" class="combo-clear-btn" id="mutation-clear-btn" title="Remove mutation">&times;</button>
+                <div id="mutation-dropdown" class="combo-dropdown hidden" role="listbox"></div>
+              </div>
+            </div>
+
+            <!-- Custom Mutation Color (shown when mutation not in wiki DB) -->
+            <div class="control-row hidden" id="custom-mutation-color-row">
+              <div class="control-group color-group">
+                <label for="custom-mutation-color" class="control-label">Custom Mutation Color</label>
+                <div class="color-picker-wrap">
+                  <input type="color" id="custom-mutation-color" class="color-input" value="#FF7433">
+                  <span class="color-hex" id="custom-mutation-color-hex">#FF7433</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weight & Odds -->
+          <div class="panel">
+            <h2 class="panel-heading">Weight &amp; Catch Odds</h2>
+
+            <!-- Weight -->
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="show-weight" checked>
+                  <span>Include Weight</span>
+                </label>
+                <button type="button" id="btn-roll-weight" class="link-btn" title="Roll realistic weight for selected fish and size">Roll Weight</button>
+              </div>
+              <div class="control-row" id="weight-inputs">
+                <input type="text" id="weight-val" class="text-input flex-1" value="64.9" placeholder="64.9" autocomplete="off" spellcheck="false">
+                <input type="text" id="weight-unit" class="text-input unit-input" value="kg" placeholder="kg" autocomplete="off" spellcheck="false">
+              </div>
+            </div>
+
+            <!-- Odds -->
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="show-odds" checked>
+                  <span>Include Catch Odds <span class="label-sub">(1/X)</span></span>
+                </label>
+              </div>
+              <div id="odds-inputs">
+                <input type="text" id="odds-val" class="text-input" value="1/508,086" placeholder="1/508,086" autocomplete="off" spellcheck="false">
+                <div class="preset-chips small-chips">
+                  <button type="button" class="chip-btn" data-odds="1/508,086">1/508,086</button>
+                  <button type="button" class="chip-btn" data-odds="1/100,000">1/100,000</button>
+                  <button type="button" class="chip-btn" data-odds="1/1,000,000">1/1,000,000</button>
+                  <button type="button" class="chip-btn" data-odds="1/10,000,000">1/10,000,000</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Typography & Background -->
+          <div class="panel">
+            <h2 class="panel-heading">Typography &amp; Export Style</h2>
+
+            <div class="control-group">
+              <span class="control-label">Background</span>
+              <div class="segmented-control" role="radiogroup" aria-label="Background Style" id="bg-control">
+                <button type="button" class="seg-btn active" data-bg="transparent" aria-pressed="true">Transparent</button>
+                <button type="button" class="seg-btn" data-bg="ocean" aria-pressed="false">Fisch Night</button>
+                <button type="button" class="seg-btn" data-bg="black" aria-pressed="false">Black</button>
+                <button type="button" class="seg-btn" data-bg="green" aria-pressed="false">Chroma Green</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="font-size-range" class="control-label">Font Size (px)</label>
+                <button type="button" id="btn-reset-size" class="link-btn">Reset (48px)</button>
+              </div>
+              <div class="slider-row">
+                <input type="range" id="font-size-range" class="range-input" min="20" max="120" step="1" value="48">
+                <input type="number" id="font-size-num" class="num-input" min="20" max="120" step="1" value="48">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="stroke-range" class="control-label">Outline Thickness (px)</label>
+                <button type="button" id="btn-reset-stroke" class="link-btn">Reset (3.0px)</button>
+              </div>
+              <div class="slider-row">
+                <input type="range" id="stroke-range" class="range-input" min="0" max="10" step="0.5" value="3">
+                <input type="number" id="stroke-num" class="num-input" min="0" max="10" step="0.5" value="3">
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="padding-range" class="control-label">Padding (px)</label>
+                <button type="button" id="btn-reset-padding" class="link-btn">Reset (24px)</button>
+              </div>
+              <div class="slider-row">
+                <input type="range" id="padding-range" class="range-input" min="0" max="100" step="2" value="24">
+                <input type="number" id="padding-num" class="num-input" min="0" max="100" step="2" value="24">
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Column: Sticky Live Preview & Export -->
+        <div class="preview-column">
+          <div class="panel preview-panel">
+            <div class="preview-header">
+              <span class="preview-title">Live Preview</span>
+              <span class="preview-meta" id="preview-meta">Loading Source Sans...</span>
+            </div>
+
+            <div class="preview-stage checkerboard" id="preview-stage">
+              <canvas id="catch-canvas" aria-label="Generated Fisch Catch Message Preview"></canvas>
+            </div>
+
+            <div class="export-actions">
+              <button type="button" id="btn-copy" class="btn btn-secondary">Copy PNG</button>
+              <button type="button" id="btn-download" class="btn btn-primary">Download PNG</button>
+            </div>
+
+            <div class="breakdown-box" id="breakdown-box">
+              <div class="breakdown-title">Active Styling Breakdown</div>
+              <div class="breakdown-list" id="breakdown-list"></div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Site Footer -->
+  <footer class="site-footer">
+    <div class="container tool-wide-container">
+      <div class="footer-content">
+        <span>NORTHSTAR's tools</span>
+        <span>Data sourced from Fischipedia &bull; Source Sans (Roblox)</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="alert" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="fisch-data.js"></script>
+  <script src="tool.js"></script>
+</body>
+</html>
